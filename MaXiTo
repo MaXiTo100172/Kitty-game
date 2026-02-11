@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Hungry Cat Deluxe 🐱</title>
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: linear-gradient(#ffd6e7, #fff);
+  font-family: Arial;
+}
+
+#cat {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  font-size: 60px;
+  transform: translateX(-50%);
+}
+
+.treat {
+  position: absolute;
+  font-size: 30px;
+}
+
+#ui {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  font-size: 20px;
+}
+</style>
+</head>
+<body>
+
+<div id="ui">
+  Score: <span id="score">0</span> |
+  Time: <span id="time">30</span>
+</div>
+
+<div id="cat">🐱</div>
+
+<script>
+let cat = document.getElementById("cat");
+let score = 0;
+let time = 30;
+
+let treats = ["🐟","🥛","🍗"];
+
+document.addEventListener("mousemove", (e) => {
+  cat.style.left = e.clientX + "px";
+});
+
+document.addEventListener("touchmove", (e) => {
+  cat.style.left = e.touches[0].clientX + "px";
+});
+
+function createTreat() {
+  if (time <= 0) return;
+
+  let treat = document.createElement("div");
+  treat.classList.add("treat");
+  treat.innerHTML = treats[Math.floor(Math.random()*treats.length)];
+  treat.style.left = Math.random() * window.innerWidth + "px";
+  treat.style.top = "0px";
+  document.body.appendChild(treat);
+
+  let fall = setInterval(() => {
+    treat.style.top = treat.offsetTop + 6 + "px";
+
+    if (treat.offsetTop > window.innerHeight) {
+      treat.remove();
+      clearInterval(fall);
+    }
+
+    let catRect = cat.getBoundingClientRect();
+    let treatRect = treat.getBoundingClientRect();
+
+    if (
+      treatRect.bottom > catRect.top &&
+      treatRect.left < catRect.right &&
+      treatRect.right > catRect.left
+    ) {
+      score++;
+      document.getElementById("score").innerText = score;
+      treat.remove();
+      clearInterval(fall);
+    }
+  }, 20);
+}
+
+setInterval(createTreat, 800);
+
+let timer = setInterval(() => {
+  time--;
+  document.getElementById("time").innerText = time;
+  if (time <= 0) {
+    clearInterval(timer);
+    alert("Game Over! Your score: " + score);
+  }
+}, 1000);
+</script>
+
+</body>
+</html>
